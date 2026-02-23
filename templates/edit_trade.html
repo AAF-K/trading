@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Trade Bewerken</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="/trade/{{ trade.id }}" class="back-link">← Terug naar trade</a>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--accent)">BEWERKEN #{{ trade.id }}</span>
+        </nav>
+
+        <form method="POST" action="/trade/{{ trade.id }}/edit">
+
+            <div class="section-title">Prijzen</div>
+            <div class="grid-2">
+                <div class="field">
+                    <label>Entry</label>
+                    <input type="number" name="entry" step="0.01" value="{{ trade.entry }}" inputmode="decimal">
+                </div>
+                <div class="field">
+                    <label>Lot Size</label>
+                    <input type="number" name="lot_size" step="0.01" value="{{ trade.lot_size }}" inputmode="decimal">
+                </div>
+                <div class="field">
+                    <label>Stop Loss</label>
+                    <input type="number" name="stop_loss" step="0.01" value="{{ trade.stop_loss }}" inputmode="decimal">
+                </div>
+                <div class="field">
+                    <label>Take Profit</label>
+                    <input type="number" name="take_profit" step="0.01" value="{{ trade.take_profit }}" inputmode="decimal">
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top:20px">Analyse</div>
+            <div class="grid-2">
+                <div class="field">
+                    <label>4H Trend</label>
+                    <select name="trend_4h">
+                        <option value="">—</option>
+                        <option value="Bullish" {% if trade.trend_4h == 'Bullish' %}selected{% endif %}>🟢 Bullish</option>
+                        <option value="Bearish" {% if trade.trend_4h == 'Bearish' %}selected{% endif %}>🔴 Bearish</option>
+                        <option value="Sideways" {% if trade.trend_4h == 'Sideways' %}selected{% endif %}>🟡 Sideways</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>1H Trend</label>
+                    <select name="trend_1h">
+                        <option value="">—</option>
+                        <option value="Bullish" {% if trade.trend_1h == 'Bullish' %}selected{% endif %}>🟢 Bullish</option>
+                        <option value="Bearish" {% if trade.trend_1h == 'Bearish' %}selected{% endif %}>🔴 Bearish</option>
+                        <option value="Sideways" {% if trade.trend_1h == 'Sideways' %}selected{% endif %}>🟡 Sideways</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Stoch RSI</label>
+                <select name="stoch_rsi">
+                    <option value="">—</option>
+                    <option value="Oversold" {% if trade.stoch_rsi == 'Oversold' %}selected{% endif %}>Oversold</option>
+                    <option value="Overbought" {% if trade.stoch_rsi == 'Overbought' %}selected{% endif %}>Overbought</option>
+                    <option value="Neutraal" {% if trade.stoch_rsi == 'Neutraal' %}selected{% endif %}>Neutraal</option>
+                </select>
+            </div>
+
+            <div class="field" style="margin-top:16px">
+                <label>Setup notitie</label>
+                <textarea name="setup_omschrijving" style="height:100px">{{ trade.setup_omschrijving or '' }}</textarea>
+            </div>
+
+            <div class="submit-bar">
+                <a href="/trade/{{ trade.id }}" class="btn btn-secondary">Annuleren</a>
+                <button type="submit" class="btn btn-primary" style="flex:2">
+                    💾 OPSLAAN
+                </button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

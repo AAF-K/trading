@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Quick Trade</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="form-layout">
+        <nav class="nav">
+            <a href="/" class="back-link">← Terug</a>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--accent)">⚡ QUICK TRADE</span>
+        </nav>
+
+        <div style="text-align:center;margin-bottom:28px">
+            <div style="font-size:32px;margin-bottom:8px">⚡</div>
+            <div style="font-size:14px;color:var(--muted)">Snel een trade loggen — alleen het essentiële</div>
+        </div>
+
+        <form method="POST" action="/quick">
+
+            <!-- Richting — big buttons -->
+            <div style="margin-bottom:24px">
+                <div class="toggle-group" style="gap:12px">
+                    <div class="toggle-option">
+                        <input type="radio" name="richting" id="long" value="Long" checked>
+                        <label for="long" style="padding:24px;font-size:18px;border-radius:16px">
+                            ▲ Long
+                        </label>
+                    </div>
+                    <div class="toggle-option short">
+                        <input type="radio" name="richting" id="short" value="Short">
+                        <label for="short" style="padding:24px;font-size:18px;border-radius:16px">
+                            ▼ Short
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prijzen — groot en duidelijk -->
+            <div style="margin-bottom:20px">
+                <div class="field">
+                    <label style="font-size:13px">Entry prijs</label>
+                    <input type="number" name="entry" step="0.01" placeholder="2650.00"
+                           inputmode="decimal" style="font-size:20px;padding:16px;text-align:center;font-family:var(--font-mono)">
+                </div>
+                <div class="grid-2" style="margin-top:10px">
+                    <div class="field">
+                        <label>Stop Loss</label>
+                        <input type="number" name="stop_loss" step="0.01" placeholder="SL"
+                               inputmode="decimal" style="font-size:16px;padding:14px;text-align:center;font-family:var(--font-mono)">
+                    </div>
+                    <div class="field">
+                        <label>Take Profit</label>
+                        <input type="number" name="take_profit" step="0.01" placeholder="TP"
+                               inputmode="decimal" style="font-size:16px;padding:14px;text-align:center;font-family:var(--font-mono)">
+                    </div>
+                </div>
+                <div class="field" style="margin-top:10px">
+                    <label>Lot Size</label>
+                    <input type="number" name="lot_size" step="0.01" value="0.01"
+                           inputmode="decimal" style="text-align:center;font-family:var(--font-mono)">
+                </div>
+            </div>
+
+            <!-- Emotie — snelle select -->
+            <div style="margin-bottom:24px">
+                <div class="section-title">Hoe voel je je?</div>
+                <div class="emotie-group" style="justify-content:center">
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="rustig" value="Rustig" checked>
+                        <label for="rustig" style="padding:12px 18px;font-size:15px">😌 Rustig</label>
+                    </div>
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="confident" value="Confident">
+                        <label for="confident" style="padding:12px 18px;font-size:15px">💪 Go!</label>
+                    </div>
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="twijfel" value="Twijfel">
+                        <label for="twijfel" style="padding:12px 18px;font-size:15px">🤔 Hmm</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- R:R live -->
+            <div id="rrBox" style="display:none;text-align:center;margin-bottom:20px">
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;display:inline-block">
+                    <span style="font-family:var(--font-mono);font-size:14px;color:var(--muted)">R:R =</span>
+                    <span id="rrVal" style="font-family:var(--font-mono);font-size:20px;font-weight:600;margin-left:8px">—</span>
+                </div>
+            </div>
+
+            <div class="submit-bar">
+                <a href="/nieuwe-trade" class="btn btn-secondary" style="font-size:11px">
+                    📝 Uitgebreid
+                </a>
+                <button type="submit" class="btn btn-primary" style="flex:2;font-size:14px">
+                    ⚡ LOG TRADE
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const e = document.querySelector('[name=entry]');
+        const s = document.querySelector('[name=stop_loss]');
+        const t = document.querySelector('[name=take_profit]');
+        const box = document.getElementById('rrBox');
+        const val = document.getElementById('rrVal');
+
+        function calc() {
+            const ev = parseFloat(e.value), sv = parseFloat(s.value), tv = parseFloat(t.value);
+            if (ev && sv && tv) {
+                const risk = Math.abs(ev - sv), reward = Math.abs(tv - ev);
+                if (risk > 0) {
+                    const rr = (reward / risk).toFixed(2);
+                    val.textContent = '1:' + rr;
+                    val.style.color = rr >= 2 ? 'var(--accent)' : rr >= 1.5 ? 'var(--yellow)' : 'var(--red)';
+                    box.style.display = 'block';
+                    return;
+                }
+            }
+            box.style.display = 'none';
+        }
+        [e,s,t].forEach(el => el.addEventListener('input', calc));
+    </script>
+</body>
+</html>

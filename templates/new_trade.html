@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Nieuwe Trade</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="form-layout">
+        <nav class="nav">
+            <a href="/" class="back-link">← Terug</a>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--accent)">NIEUWE TRADE</span>
+        </nav>
+
+        <form method="POST" action="/nieuwe-trade" id="tradeForm">
+
+            <!-- Richting -->
+            <div style="margin-bottom:20px">
+                <div class="section-title">Richting</div>
+                <div class="toggle-group">
+                    <div class="toggle-option">
+                        <input type="radio" name="richting" id="long" value="Long" checked>
+                        <label for="long">▲ Long</label>
+                    </div>
+                    <div class="toggle-option short">
+                        <input type="radio" name="richting" id="short" value="Short">
+                        <label for="short">▼ Short</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trend Analyse -->
+            <div style="margin-bottom:20px">
+                <div class="section-title">Trend Analyse</div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label>4H Trend</label>
+                        <select name="trend_4h">
+                            <option value="">—</option>
+                            <option value="Bullish">🟢 Bullish</option>
+                            <option value="Bearish">🔴 Bearish</option>
+                            <option value="Sideways">🟡 Sideways</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>1H Trend</label>
+                        <select name="trend_1h">
+                            <option value="">—</option>
+                            <option value="Bullish">🟢 Bullish</option>
+                            <option value="Bearish">🔴 Bearish</option>
+                            <option value="Sideways">🟡 Sideways</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Stoch RSI</label>
+                    <select name="stoch_rsi">
+                        <option value="">—</option>
+                        <option value="Oversold">Oversold (onder 20) — Long signaal</option>
+                        <option value="Overbought">Overbought (boven 80) — Short signaal</option>
+                        <option value="Neutraal">Neutraal</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Prijzen -->
+            <div style="margin-bottom:20px">
+                <div class="section-title">Prijzen</div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label>Entry</label>
+                        <input type="number" name="entry" id="entry" step="0.01" placeholder="2650.00" inputmode="decimal">
+                    </div>
+                    <div class="field">
+                        <label>Lot Size</label>
+                        <input type="number" name="lot_size" step="0.01" value="0.01" inputmode="decimal">
+                    </div>
+                    <div class="field">
+                        <label>Stop Loss</label>
+                        <input type="number" name="stop_loss" id="stop_loss" step="0.01" placeholder="2640.00" inputmode="decimal">
+                    </div>
+                    <div class="field">
+                        <label>Take Profit</label>
+                        <input type="number" name="take_profit" id="take_profit" step="0.01" placeholder="2670.00" inputmode="decimal">
+                    </div>
+                </div>
+                <div id="rrDisplay" style="font-family:var(--font-mono);font-size:13px;color:var(--muted);text-align:center;padding:8px 0;display:none">
+                    R:R = <span id="rrValue">—</span>
+                </div>
+            </div>
+
+            <!-- Emotie -->
+            <div style="margin-bottom:20px">
+                <div class="section-title">Hoe voel je je?</div>
+                <div class="emotie-group">
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="rustig" value="Rustig" checked>
+                        <label for="rustig">😌 Rustig</label>
+                    </div>
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="confident" value="Confident">
+                        <label for="confident">💪 Confident</label>
+                    </div>
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="twijfel" value="Twijfel">
+                        <label for="twijfel">🤔 Twijfel</label>
+                    </div>
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="gehaast" value="Gehaast">
+                        <label for="gehaast">⚡ Gehaast</label>
+                    </div>
+                    <div class="emotie-option">
+                        <input type="radio" name="emotie_voor" id="fomo" value="FOMO">
+                        <label for="fomo">😰 FOMO</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nieuws -->
+            <div style="margin-bottom:20px">
+                <input type="checkbox" name="nieuws_aanwezig" id="nieuws_aanwezig" style="display:none">
+                <label class="switch-wrap" for="nieuws_aanwezig">
+                    <span>📰 Belangrijk nieuws?</span>
+                    <div class="switch" id="switchEl"></div>
+                </label>
+            </div>
+
+            <!-- Notitie -->
+            <div style="margin-bottom:20px">
+                <div class="section-title">Setup notitie</div>
+                <div class="field">
+                    <textarea name="setup_omschrijving" placeholder="Beschrijf je setup kort... (optioneel)"></textarea>
+                </div>
+            </div>
+
+            <!-- AI Pre-Check -->
+            <div id="aiCheck" style="display:none;margin-bottom:20px">
+                <div class="ai-box pre">
+                    <div class="ai-box-header">
+                        <span>🤖</span>
+                        <span class="ai-box-title">AI Pre-Check</span>
+                        <span class="ai-box-badge badge-ollama">Ollama</span>
+                    </div>
+                    <div class="ai-box-content" id="aiCheckContent"></div>
+                </div>
+            </div>
+
+            <input type="hidden" name="datum" value="{{ nu }}">
+
+            <div class="submit-bar">
+                <button type="button" class="btn btn-secondary" onclick="doPreCheck()" id="checkBtn">
+                    🤖 Check
+                </button>
+                <button type="submit" class="btn btn-primary" style="flex:2">
+                    TRADE LOGGEN →
+                </button>
+            </div>
+        </form>
+    </div><!-- /form-layout -->
+
+    <script>
+        // Live R:R
+        const entryEl = document.getElementById('entry');
+        const slEl = document.getElementById('stop_loss');
+        const tpEl = document.getElementById('take_profit');
+        const rrDisp = document.getElementById('rrDisplay');
+        const rrVal = document.getElementById('rrValue');
+
+        function calcRR() {
+            const e = parseFloat(entryEl.value), s = parseFloat(slEl.value), t = parseFloat(tpEl.value);
+            if (e && s && t) {
+                const risk = Math.abs(e - s), reward = Math.abs(t - e);
+                if (risk > 0) {
+                    const rr = (reward / risk).toFixed(2);
+                    rrVal.textContent = '1:' + rr;
+                    rrVal.style.color = rr >= 2 ? 'var(--accent)' : rr >= 1.5 ? 'var(--yellow)' : 'var(--red)';
+                    rrDisp.style.display = 'block';
+                    return;
+                }
+            }
+            rrDisp.style.display = 'none';
+        }
+        [entryEl, slEl, tpEl].forEach(el => el.addEventListener('input', calcRR));
+
+        // Nieuws switch
+        document.getElementById('nieuws_aanwezig').addEventListener('change', function() {
+            document.getElementById('switchEl').style.background = this.checked ? 'var(--accent)' : '';
+            if (this.checked) {
+                document.getElementById('switchEl').querySelector && 0;
+                document.getElementById('switchEl').style.background = 'var(--accent)';
+            }
+        });
+
+        // AI Pre-check
+        function doPreCheck() {
+            const box = document.getElementById('aiCheck');
+            const content = document.getElementById('aiCheckContent');
+            const btn = document.getElementById('checkBtn');
+            box.style.display = 'block';
+            content.innerHTML = '<span class="spinner"></span> AI analyseert je setup...';
+            btn.disabled = true;
+            btn.textContent = '⏳ Bezig...';
+
+            const data = Object.fromEntries(new FormData(document.getElementById('tradeForm')));
+            fetch('/api/pre-check', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(result => {
+                let html = result.analyse || 'Geen analyse beschikbaar';
+                if (result.warnings && result.warnings.length > 0) {
+                    html += '\n\n⚠️ Waarschuwingen:\n' + result.warnings.map(w => '  • ' + w).join('\n');
+                }
+                content.textContent = html;
+                btn.disabled = false;
+                btn.textContent = '🤖 Check';
+                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            })
+            .catch(() => {
+                content.textContent = '⚠️ AI niet bereikbaar — trade wordt opgeslagen met lokale regel-check.';
+                btn.disabled = false;
+                btn.textContent = '🤖 Check';
+            });
+        }
+    </script>
+</body>
+</html>

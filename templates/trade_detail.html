@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Trade #{{ trade.id }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="detail-layout">
+        <nav class="nav">
+            <a href="/" class="back-link">← Dashboard</a>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--accent)">TRADE #{{ trade.id }}</span>
+        </nav>
+
+        <!-- Status badge -->
+        <div style="text-align:center;margin-bottom:24px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+            {% if trade.resultaat == 'Win' %}
+                <span style="background:var(--accent-bg);color:var(--accent);font-family:var(--font-mono);font-size:13px;padding:8px 20px;border-radius:24px;border:1px solid rgba(0,255,136,0.2)">
+                    ✅ WIN {% if trade.winst_verlies %}· +${{ "%.2f"|format(trade.winst_verlies) }}{% endif %}
+                </span>
+            {% elif trade.resultaat == 'Loss' %}
+                <span style="background:var(--red-bg);color:var(--red);font-family:var(--font-mono);font-size:13px;padding:8px 20px;border-radius:24px;border:1px solid rgba(255,59,92,0.2)">
+                    ❌ LOSS {% if trade.winst_verlies %}· ${{ "%.2f"|format(trade.winst_verlies) }}{% endif %}
+                </span>
+            {% elif trade.resultaat == 'Breakeven' %}
+                <span style="background:var(--yellow-bg);color:var(--yellow);font-family:var(--font-mono);font-size:13px;padding:8px 20px;border-radius:24px;border:1px solid rgba(245,158,11,0.2)">
+                    ➖ BREAKEVEN
+                </span>
+            {% else %}
+                <span style="background:var(--yellow-bg);color:var(--yellow);font-family:var(--font-mono);font-size:13px;padding:8px 20px;border-radius:24px;border:1px solid rgba(245,158,11,0.2)">
+                    ● OPEN TRADE
+                </span>
+            {% endif %}
+            {% if not trade.resultaat %}
+            <a href="/trade/{{ trade.id }}/edit" style="background:var(--surface);color:var(--muted);font-family:var(--font-mono);font-size:12px;padding:8px 20px;border-radius:24px;border:1px solid var(--border);text-decoration:none;transition:all 0.2s">
+                ✏️ Bewerken
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="detail-grid">
+            <!-- ═══ LEFT: Trade Data ═══ -->
+            <div>
+                <div class="section-title">Prijzen</div>
+                <div class="card">
+                    <div class="card-row">
+                        <span class="card-label">Instrument</span>
+                        <span class="card-value">{{ trade.instrument }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Richting</span>
+                        <span class="card-value {% if trade.richting == 'Long' %}green{% else %}red{% endif %}">
+                            {% if trade.richting == 'Long' %}▲{% else %}▼{% endif %} {{ trade.richting }}
+                        </span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Entry</span>
+                        <span class="card-value">{{ trade.entry }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Stop Loss</span>
+                        <span class="card-value red">{{ trade.stop_loss }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Take Profit</span>
+                        <span class="card-value green">{{ trade.take_profit }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Lot Size</span>
+                        <span class="card-value">{{ trade.lot_size }}</span>
+                    </div>
+                    {% if trade.risk_reward %}
+                    <div class="card-row">
+                        <span class="card-label">R:R</span>
+                        <span class="card-value {% if trade.risk_reward >= 2 %}green{% elif trade.risk_reward >= 1.5 %}yellow{% else %}red{% endif %}">
+                            1:{{ trade.risk_reward }}
+                        </span>
+                    </div>
+                    {% endif %}
+                    {% if trade.exit_prijs %}
+                    <div class="card-row">
+                        <span class="card-label">Exit</span>
+                        <span class="card-value">{{ trade.exit_prijs }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="card-row">
+                        <span class="card-label">Datum</span>
+                        <span class="card-value">{{ trade.datum[:16] }}</span>
+                    </div>
+                </div>
+
+                <!-- Analyse -->
+                <div class="section-title">Analyse</div>
+                <div class="card">
+                    <div class="card-row">
+                        <span class="card-label">4H Trend</span>
+                        <span class="card-value">{{ trade.trend_4h or '—' }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">1H Trend</span>
+                        <span class="card-value">{{ trade.trend_1h or '—' }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Stoch RSI</span>
+                        <span class="card-value">{{ trade.stoch_rsi or '—' }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Nieuws</span>
+                        <span class="card-value">{% if trade.nieuws_aanwezig %}📰 Ja{% else %}Nee{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ RIGHT: Psychology + AI ═══ -->
+            <div>
+                <!-- Psychologie -->
+                <div class="section-title">Psychologie</div>
+                <div class="card">
+                    <div class="card-row">
+                        <span class="card-label">Emotie voor</span>
+                        <span class="card-value">{{ trade.emotie_voor or '—' }}</span>
+                    </div>
+                    {% if trade.emotie_na %}
+                    <div class="card-row">
+                        <span class="card-label">Emotie na</span>
+                        <span class="card-value">{{ trade.emotie_na }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if trade.setup_omschrijving %}
+                <div class="section-title">Setup notitie</div>
+                <div class="card">
+                    <div style="font-size:14px;line-height:1.7;color:var(--text2)">{{ trade.setup_omschrijving }}</div>
+                </div>
+                {% endif %}
+
+                {% if trade.trade_notitie %}
+                <div class="section-title">Trade notitie</div>
+                <div class="card">
+                    <div style="font-size:14px;line-height:1.7;color:var(--text2)">{{ trade.trade_notitie }}</div>
+                </div>
+                {% endif %}
+
+                <!-- AI Pre-Trade -->
+                {% if trade.ai_pre_analyse %}
+                <div class="section-title">AI Analyse</div>
+                <div class="ai-box pre">
+                    <div class="ai-box-header">
+                        <span>🤖</span>
+                        <span class="ai-box-title">Pre-Trade Check</span>
+                        <span class="ai-box-badge badge-ollama">Ollama</span>
+                    </div>
+                    <div class="ai-box-content">{{ trade.ai_pre_analyse }}</div>
+                </div>
+                {% endif %}
+
+                <!-- AI Post-Trade -->
+                {% if trade.ai_post_analyse %}
+                <div class="ai-box post">
+                    <div class="ai-box-header">
+                        <span>📊</span>
+                        <span class="ai-box-title">Post-Trade Analyse</span>
+                        <span class="ai-box-badge badge-ollama">AI</span>
+                    </div>
+                    <div class="ai-box-content">{{ trade.ai_post_analyse }}</div>
+                </div>
+                {% endif %}
+
+                <!-- Deep Analyse -->
+                {% if trade.resultaat %}
+                <button class="btn btn-blue btn-full" onclick="deepAnalyse()" id="deepBtn" style="margin-bottom:12px">
+                    ⚡ Deep Analyse (Claude + Nieuws)
+                </button>
+                <div id="deepResult" style="display:none">
+                    <div class="ai-box post">
+                        <div class="ai-box-header">
+                            <span>⚡</span>
+                            <span class="ai-box-title">Deep Analyse</span>
+                            <span class="ai-box-badge badge-claude">Claude</span>
+                        </div>
+                        <div class="ai-box-content" id="deepContent"></div>
+                    </div>
+                    <div class="ai-box" style="border-left:3px solid var(--yellow)">
+                        <div class="ai-box-header">
+                            <span>📰</span>
+                            <span class="ai-box-title">Markt Nieuws</span>
+                            <span class="ai-box-badge badge-perplexity">Perplexity</span>
+                        </div>
+                        <div class="ai-box-content" id="nieuwsContent"></div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ═══ FULL WIDTH: Close Form / Delete ═══ -->
+            <div class="detail-full">
+                {% if not trade.resultaat %}
+                <div style="margin-top:8px">
+                    <div class="section-title">Trade sluiten</div>
+                    <form method="POST" action="/trade/{{ trade.id }}/sluit">
+                        <div class="card" style="border-color:rgba(0,255,136,0.1)">
+                            <div style="margin-bottom:16px">
+                                <div class="grid-3">
+                                    <div class="toggle-option">
+                                        <input type="radio" name="resultaat" id="win" value="Win" required>
+                                        <label for="win" style="border-radius:8px">✅ Win</label>
+                                    </div>
+                                    <div class="toggle-option short">
+                                        <input type="radio" name="resultaat" id="loss" value="Loss">
+                                        <label for="loss" style="border-radius:8px">❌ Loss</label>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <input type="radio" name="resultaat" id="breakeven" value="Breakeven">
+                                        <label for="breakeven" style="border-radius:8px">➖ BE</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid-2" style="margin-bottom:16px">
+                                <div class="field" style="margin-bottom:0">
+                                    <label>Exit prijs</label>
+                                    <input type="number" name="exit_prijs" step="0.01" placeholder="2655.00" inputmode="decimal">
+                                </div>
+                                <div class="field" style="margin-bottom:0">
+                                    <label>P&L ($)</label>
+                                    <input type="number" name="winst_verlies" step="0.01" placeholder="+42.00" inputmode="decimal">
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom:16px">
+                                <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;font-family:var(--font-mono)">Emotie na trade</label>
+                                <div class="emotie-group">
+                                    <div class="emotie-option">
+                                        <input type="radio" name="emotie_na" id="na_tevreden" value="Tevreden">
+                                        <label for="na_tevreden">😊 Tevreden</label>
+                                    </div>
+                                    <div class="emotie-option">
+                                        <input type="radio" name="emotie_na" id="na_neutraal" value="Neutraal">
+                                        <label for="na_neutraal">😐 Neutraal</label>
+                                    </div>
+                                    <div class="emotie-option">
+                                        <input type="radio" name="emotie_na" id="na_gefrustreerd" value="Gefrustreerd">
+                                        <label for="na_gefrustreerd">😤 Gefrustreerd</label>
+                                    </div>
+                                    <div class="emotie-option">
+                                        <input type="radio" name="emotie_na" id="na_boos" value="Boos">
+                                        <label for="na_boos">😡 Boos</label>
+                                    </div>
+                                    <div class="emotie-option">
+                                        <input type="radio" name="emotie_na" id="na_opgelucht" value="Opgelucht">
+                                        <label for="na_opgelucht">😮‍💨 Opgelucht</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="field" style="margin-bottom:16px">
+                                <label>Trade notitie</label>
+                                <textarea name="trade_notitie" placeholder="Wat heb je geleerd?"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-full" style="font-size:14px;padding:16px">
+                                TRADE SLUITEN →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+
+                <!-- Delete -->
+                <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);text-align:center">
+                    <form method="POST" action="/trade/{{ trade.id }}/verwijder" onsubmit="return confirm('Weet je zeker dat je trade #{{ trade.id }} wilt verwijderen?')" style="display:inline-block">
+                        <button type="submit" class="btn btn-danger" style="font-size:11px">
+                            🗑️ Trade verwijderen
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function deepAnalyse() {
+            const btn = document.getElementById('deepBtn');
+            const result = document.getElementById('deepResult');
+            const dc = document.getElementById('deepContent');
+            const nc = document.getElementById('nieuwsContent');
+            btn.disabled = true;
+            btn.textContent = '⏳ Analyseren...';
+            result.style.display = 'block';
+            dc.innerHTML = '<span class="spinner"></span> Claude analyseert...';
+            nc.innerHTML = '<span class="spinner"></span> Nieuws ophalen...';
+            fetch('/api/deep-analyse/{{ trade.id }}', { method: 'POST' })
+                .then(r => r.json())
+                .then(d => {
+                    dc.textContent = d.analyse || 'Niet beschikbaar';
+                    nc.textContent = d.nieuws || 'Geen nieuws gevonden';
+                    btn.textContent = '✅ Analyse compleet';
+                })
+                .catch(() => {
+                    dc.textContent = '⚠️ Claude API niet bereikbaar';
+                    nc.textContent = '⚠️ Perplexity niet bereikbaar';
+                    btn.disabled = false;
+                    btn.textContent = '⚡ Deep Analyse (Claude + Nieuws)';
+                });
+        }
+
+        document.querySelectorAll('.grid-3 .toggle-option').forEach(opt => {
+            const input = opt.querySelector('input');
+            const label = opt.querySelector('label');
+            if (input) input.addEventListener('change', () => {
+                document.querySelectorAll('.grid-3 .toggle-option label').forEach(l => {
+                    l.style.cssText = '';
+                });
+                const colors = { Win: ['var(--accent)', 'var(--accent-bg)'], Loss: ['var(--red)', 'var(--red-bg)'], Breakeven: ['var(--yellow)', 'var(--yellow-bg)'] };
+                const c = colors[input.value];
+                if (c) { label.style.borderColor = c[0]; label.style.color = c[0]; label.style.background = c[1]; }
+            });
+        });
+    </script>
+</body>
+</html>

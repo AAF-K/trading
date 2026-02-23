@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Trading Journal</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#080810">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>📊</text></svg>">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Nav -->
+        <nav class="nav">
+            <a href="/" class="nav-logo">XAU<span>/USD</span> Journal</a>
+            <div class="nav-right">
+                <a href="/quick" class="nav-link">⚡ Quick</a>
+                <a href="/stats" class="nav-link">Stats</a>
+                <a href="/weekrapport" class="nav-link">Coach</a>
+                <a href="/export/csv" class="nav-link" title="Export CSV">📥</a>
+                <span class="status-dot online" id="aiDot" style="display:inline-block;width:8px;height:8px;vertical-align:middle" title="AI Status"></span>
+            </div>
+        </nav>
+
+        <div class="dashboard-grid">
+            <!-- ═══ SIDEBAR (desktop) / TOP (mobile) ═══ -->
+            <div class="dashboard-sidebar">
+
+                <!-- Main stats -->
+                <div class="sidebar-section sidebar-stats">
+                    <div class="stats-grid" style="margin-bottom:0">
+                        <div class="stat-card">
+                            <div class="stat-value">{{ stats.gesloten }}</div>
+                            <div class="stat-label">Trades</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value green">
+                                {% if stats.gesloten > 0 %}{{ stats.winrate }}%{% else %}—{% endif %}
+                            </div>
+                            <div class="stat-label">Winrate</div>
+                        </div>
+                    </div>
+
+                    <!-- P&L big number -->
+                    <div style="text-align:center;padding:20px 0 16px">
+                        <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">Totaal P&L</div>
+                        <div style="font-family:var(--font-mono);font-size:36px;font-weight:600;letter-spacing:-1px" class="{% if stats.totaal_pnl > 0 %}green{% elif stats.totaal_pnl < 0 %}red{% endif %}">
+                            {% if stats.totaal_pnl %}
+                                {% if stats.totaal_pnl > 0 %}+{% endif %}${{ "%.2f"|format(stats.totaal_pnl) }}
+                            {% else %}$0.00{% endif %}
+                        </div>
+                    </div>
+
+                    {% if stats.gesloten > 0 %}
+                    <!-- Winrate bar -->
+                    <div style="margin-bottom:16px">
+                        <div class="winrate-bar">
+                            <div class="winrate-fill-green" style="width:{{ stats.winrate }}%"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:6px;font-family:var(--font-mono);font-size:11px">
+                            <span class="green">{{ stats.wins }}W</span>
+                            <span style="color:var(--muted)">{{ stats.breakevens }}BE</span>
+                            <span class="red">{{ stats.losses }}L</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick stats -->
+                    <div class="quick-stat-row">
+                        <span style="font-size:12px;color:var(--muted)">Gem. Win</span>
+                        <span style="font-family:var(--font-mono);font-size:13px" class="green">${{ "%.2f"|format(stats.gem_win) }}</span>
+                    </div>
+                    <div class="quick-stat-row">
+                        <span style="font-size:12px;color:var(--muted)">Gem. Loss</span>
+                        <span style="font-family:var(--font-mono);font-size:13px" class="red">${{ "%.2f"|format(stats.gem_loss) }}</span>
+                    </div>
+                    <div class="quick-stat-row">
+                        <span style="font-size:12px;color:var(--muted)">Vandaag</span>
+                        <span style="font-family:var(--font-mono);font-size:13px" class="{% if stats.trades_vandaag >= 2 %}red{% else %}green{% endif %}">{{ stats.trades_vandaag }} / 2</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Mini equity curve (desktop only) -->
+                <div class="sidebar-section" id="miniChartWrap" style="display:none">
+                    <div class="sidebar-title">Equity Curve</div>
+                    <canvas id="miniEquity" style="width:100%;height:120px"></canvas>
+                </div>
+
+                {% if stats.open_trades > 0 %}
+                <div class="sidebar-section" style="border-color:rgba(245,158,11,0.2)">
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <span style="color:var(--yellow);font-size:16px">●</span>
+                        <span style="font-size:14px">{{ stats.open_trades }} open trade{% if stats.open_trades > 1 %}s{% endif %}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Emotie insights -->
+                {% if stats.emotie_stats %}
+                <div class="sidebar-section">
+                    <div class="sidebar-title">Emotie → Winrate</div>
+                    {% for emotie in stats.emotie_stats %}
+                    <div class="quick-stat-row">
+                        <span style="font-size:12px">{{ emotie.emotie_voor }} <span style="color:var(--muted)">({{ emotie.cnt }})</span></span>
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <div style="width:50px;height:5px;border-radius:3px;background:var(--dim);overflow:hidden">
+                                <div style="width:{{ emotie.winrate_emotie }}%;height:100%;background:{% if emotie.winrate_emotie >= 60 %}var(--accent){% elif emotie.winrate_emotie >= 40 %}var(--yellow){% else %}var(--red){% endif %};border-radius:3px"></div>
+                            </div>
+                            <span style="font-family:var(--font-mono);font-size:11px;{% if emotie.winrate_emotie >= 60 %}color:var(--accent){% elif emotie.winrate_emotie >= 40 %}color:var(--yellow){% else %}color:var(--red){% endif %}">{{ emotie.winrate_emotie }}%</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- ═══ MAIN CONTENT ═══ -->
+            <div class="dashboard-main">
+
+                <!-- Filters -->
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <div class="section-title" style="margin-bottom:0">Recente Trades</div>
+                </div>
+
+                <div class="filters" style="margin-bottom:16px">
+                    <a href="/" class="filter-btn {% if not active_filter %}active{% endif %}">Alle</a>
+                    <a href="/?filter=Open" class="filter-btn {% if active_filter == 'Open' %}active{% endif %}">● Open</a>
+                    <a href="/?filter=Win" class="filter-btn {% if active_filter == 'Win' %}active{% endif %}">✅ Wins</a>
+                    <a href="/?filter=Loss" class="filter-btn {% if active_filter == 'Loss' %}active{% endif %}">❌ Losses</a>
+                </div>
+
+                <!-- Trade List -->
+                <div class="trades-list">
+                    {% for trade in trades %}
+                    <a href="/trade/{{ trade.id }}" class="trade-card {% if trade.resultaat == 'Win' %}win{% elif trade.resultaat == 'Loss' %}loss{% else %}open{% endif %}" style="animation-delay:{{ loop.index0 * 0.04 }}s">
+                        <div class="trade-row">
+                            <div style="display:flex;align-items:center;gap:4px">
+                                <span class="trade-instrument">{{ trade.instrument }}</span>
+                                <span class="trade-direction {% if trade.richting == 'Long' %}long{% else %}short{% endif %}">
+                                    {% if trade.richting == 'Long' %}▲{% else %}▼{% endif %} {{ trade.richting }}
+                                </span>
+                                {% if trade.risk_reward %}
+                                <span style="font-family:var(--font-mono);font-size:10px;color:var(--dim);margin-left:4px">1:{{ trade.risk_reward }}</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                {% if trade.resultaat %}
+                                    <span class="trade-result {% if trade.resultaat == 'Win' %}green{% elif trade.resultaat == 'Loss' %}red{% endif %}">
+                                        {% if trade.winst_verlies %}
+                                            {% if trade.winst_verlies > 0 %}+{% endif %}${{ "%.2f"|format(trade.winst_verlies) }}
+                                        {% else %}
+                                            {{ trade.resultaat }}
+                                        {% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="badge-open">● OPEN</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="trade-meta">
+                            <span>{{ trade.datum[:16] }}</span>
+                            {% if trade.emotie_voor %}
+                            <span>·</span>
+                            <span>{{ trade.emotie_voor }}</span>
+                            {% endif %}
+                            {% if trade.ai_pre_analyse %}
+                            <span>·</span>
+                            <span style="color:var(--blue)">🤖</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% else %}
+                    <div class="empty">
+                        <div class="empty-icon">📊</div>
+                        <div class="empty-text">Nog geen trades gelogd</div>
+                        <div style="display:flex;gap:10px;justify-content:center;margin-top:16px">
+                            <a href="/quick" class="btn btn-secondary">⚡ Quick Trade</a>
+                            <a href="/nieuwe-trade" class="btn btn-primary">Eerste trade loggen</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB buttons -->
+    <div style="position:fixed;bottom:24px;right:24px;display:flex;gap:10px;z-index:100">
+        <a href="/quick" class="fab" style="position:static;transform:none;background:var(--surface);color:var(--accent);border:1px solid rgba(0,255,136,0.2);box-shadow:0 8px 32px rgba(0,0,0,0.5);padding:16px 20px;font-size:12px">
+            ⚡ Quick
+        </a>
+        <a href="/nieuwe-trade" class="fab" style="position:static;transform:none;box-shadow:0 8px 32px rgba(0,255,136,0.2)">
+            + NIEUWE TRADE
+        </a>
+    </div>
+
+    <script>
+        // AI status
+        fetch('/api/status')
+            .then(r => r.json())
+            .then(s => {
+                const dot = document.getElementById('aiDot');
+                dot.className = 'status-dot ' + (s.ollama ? 'online' : 'offline');
+                dot.title = s.ollama ? 'AI: Ollama online' : 'AI: Ollama offline';
+            })
+            .catch(() => document.getElementById('aiDot').className = 'status-dot offline');
+
+        // Mini equity curve (desktop sidebar)
+        if (window.innerWidth > 768) {
+            fetch('/api/equity-curve')
+                .then(r => r.json())
+                .then(data => {
+                    if (!data || data.length < 2) return;
+                    document.getElementById('miniChartWrap').style.display = 'block';
+                    const ctx = document.getElementById('miniEquity').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.map(d => d.datum.slice(5)),
+                            datasets: [{
+                                data: data.map(d => d.pnl),
+                                borderColor: data[data.length-1].pnl >= 0 ? '#00ff88' : '#ff3b5c',
+                                borderWidth: 2,
+                                fill: {
+                                    target: 'origin',
+                                    above: 'rgba(0,255,136,0.06)',
+                                    below: 'rgba(255,59,92,0.06)'
+                                },
+                                pointRadius: 3,
+                                pointBackgroundColor: data.map(d => d.resultaat === 'Win' ? '#00ff88' : '#ff3b5c'),
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: {
+                                    grid: { color: 'rgba(26,26,46,0.4)' },
+                                    ticks: { color: '#52526e', font: { size: 9, family: "'JetBrains Mono'" }, maxTicksLimit: 5 }
+                                },
+                                y: {
+                                    grid: { color: 'rgba(26,26,46,0.4)' },
+                                    ticks: { color: '#52526e', font: { size: 9, family: "'JetBrains Mono'" }, callback: v => '$' + v }
+                                }
+                            }
+                        }
+                    });
+                });
+        }
+    </script>
+</body>
+</html>

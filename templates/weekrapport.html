@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Weekly Coach</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container container-wide">
+        <nav class="nav">
+            <a href="/" class="back-link">← Terug</a>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--accent)">WEEKLY COACH</span>
+        </nav>
+
+        <div class="page-title">📅 Weekrapporten</div>
+
+        <!-- Generate -->
+        <div class="card" style="margin-bottom:28px;border-color:rgba(0,255,136,0.15)">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+                <div style="width:40px;height:40px;background:var(--accent-bg);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px">🤖</div>
+                <div>
+                    <div style="font-size:15px;font-weight:600">AI Coaching Rapport</div>
+                    <div style="font-size:12px;color:var(--muted)">Analyseer patronen en krijg een actieplan</div>
+                </div>
+            </div>
+            <form method="POST" action="/weekrapport/genereer" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+                <div class="field" style="flex:1;min-width:150px;margin-bottom:0">
+                    <label>Week van</label>
+                    <input type="date" name="week_start" value="{{ today_monday }}">
+                </div>
+                <button type="submit" class="btn btn-primary" style="height:45px;white-space:nowrap" id="genBtn"
+                        onclick="this.textContent='⏳ AI denkt na...';this.disabled=true;this.form.submit()">
+                    🤖 Genereer
+                </button>
+            </form>
+        </div>
+
+        <!-- Rapporten -->
+        {% if rapporten %}
+            {% for rapport in rapporten %}
+            <div class="rapport-card fade-in" style="animation-delay:{{ loop.index0 * 0.08 }}s">
+                <div class="rapport-header">
+                    <div>
+                        <div class="rapport-week">Week {{ rapport.week_start[5:] }} → {{ rapport.week_eind[5:] }}</div>
+                    </div>
+                    <div class="rapport-stats">
+                        {% if rapport.totaal_trades %}
+                        <span>{{ rapport.totaal_trades }}t</span>
+                        {% endif %}
+                        {% if rapport.winrate is not none %}
+                        <span class="{% if rapport.winrate >= 50 %}green{% else %}red{% endif %}">{{ rapport.winrate }}%</span>
+                        {% endif %}
+                        {% if rapport.totaal_pnl is not none %}
+                        <span class="{% if rapport.totaal_pnl >= 0 %}green{% else %}red{% endif %}">${{ rapport.totaal_pnl }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if rapport.totaal_trades and rapport.totaal_trades > 0 %}
+                <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--dim);margin-bottom:16px">
+                    <div style="width:{{ rapport.winrate or 0 }}%;background:var(--accent);border-radius:3px"></div>
+                </div>
+                {% endif %}
+
+                <div class="rapport-content">{{ rapport.ai_rapport }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                <div class="empty-icon">📅</div>
+                <div class="empty-text">Nog geen weekrapporten</div>
+                <div style="font-size:13px;color:var(--muted);max-width:300px;margin:0 auto;line-height:1.6">
+                    Log eerst wat trades en genereer dan je eerste AI coaching rapport hierboven
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

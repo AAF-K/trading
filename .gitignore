@@ -1,0 +1,29 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.so
+.env
+.venv/
+env/
+
+# Database (lokaal, niet in repo)
+*.db
+trading_journal.db
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Screenshots / uploads (optioneel: als je die lokaal bewaart)
+# static/uploads/
+# uploads/
