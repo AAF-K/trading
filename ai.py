@@ -1,13 +1,12 @@
 """
 AI Trading Coach — ai.py
 ========================
-Three-model architecture:
-  1. Qwen2.5 via Ollama (local) → pre-trade check + post-trade analysis
-  2. Claude API (Anthropic)      → deep analysis + news context
-  3. Perplexity API              → real-time financial news search
+Single-model setup: Claude (Anthropic) for all AI features:
+  - Pre-trade check, post-trade analysis, deep analysis, weekly coaching report.
+  Ollama and Perplexity are optional (not used when only Claude is configured).
 
 All functions return plain text analysis strings.
-Graceful fallback: if a model is unreachable, returns a helpful message instead of crashing.
+Graceful fallback: if Claude is unreachable, returns a helpful message instead of crashing.
 """
 
 import os
@@ -97,7 +96,7 @@ CHECKLIST:
 - Nieuws: [✅/❌] ...
 
 ADVIES: (1-2 zinnen max)"""
-    return _ollama_chat(prompt)
+    return _claude_chat(prompt)
 
 
 def post_trade_analysis(trade_data):
@@ -126,7 +125,7 @@ Geef je analyse:
 2. WAT GING GOED: (1-2 punten)
 3. WAT KAN BETER: (1-2 concrete verbeterpunten)
 4. PATROON: Herken je een emotioneel of technisch patroon?"""
-    return _ollama_chat(prompt)
+    return _claude_chat(prompt)
 
 
 # ═══════════════════════════════════════════
@@ -135,7 +134,7 @@ Geef je analyse:
 
 def fetch_market_news(context="XAUUSD gold price movement today"):
     if not PERPLEXITY_API_KEY:
-        return "⚠️ Perplexity API key niet geconfigureerd. Set PERPLEXITY_API_KEY in je environment."
+        return "Geen real-time nieuws opgehaald (Perplexity niet in gebruik). Focus op trade- en gedragsanalyse."
     try:
         resp = requests.post(
             "https://api.perplexity.ai/chat/completions",
@@ -189,10 +188,11 @@ def _claude_chat(prompt, system="Je bent een elite trading coach en psycholoog. 
 
 
 def deep_trade_analysis(trade_data, news_context=None):
-    """Deep analysis using Claude API with market news context."""
+    """Deep analysis using Claude API; optional market news if Perplexity is configured."""
     if news_context is None:
-        datum = trade_data.get('datum', '')
-        news_context = fetch_market_news(f"XAUUSD gold news on {datum}, important economic events")
+        news_context = fetch_market_news(
+            f"XAUUSD gold news on {trade_data.get('datum', '')}, important economic events"
+        )
 
     prompt = f"""Analyseer deze trade met marktcontext.
 
@@ -282,9 +282,9 @@ def check_ollama_status():
 
 
 def check_api_status():
-    ollama = check_ollama_status()
     return {
-        "ollama": ollama,
+        "ollama": None,
+        "ollama_model": "niet in gebruik (alleen Claude)",
         "claude": "configured" if ANTHROPIC_API_KEY else "not_configured",
-        "perplexity": "configured" if PERPLEXITY_API_KEY else "not_configured"
+        "perplexity": "configured" if PERPLEXITY_API_KEY else None
     }

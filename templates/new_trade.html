@@ -14,6 +14,11 @@
         </nav>
 
         <form method="POST" action="/nieuwe-trade" id="tradeForm">
+            {% if error %}
+            <div class="error-banner" style="background:rgba(255,59,92,0.15);border:1px solid var(--red);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--red)">
+                ⚠️ Opslaan mislukt: {{ error }}
+            </div>
+            {% endif %}
 
             <!-- Richting -->
             <div style="margin-bottom:20px">

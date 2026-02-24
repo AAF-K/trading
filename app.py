@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask, render_template, request, redirect, url_for, jsonify, Response, send_file
 from database import (
     init_db, sla_trade_op, haal_alle_trades_op, haal_trade_op,
@@ -51,11 +54,13 @@ def nieuwe_trade():
                 'nieuws_aanwezig': 1 if request.form.get('nieuws_aanwezig') else 0,
             }
             ai_result = pre_trade_check(trade_data)
-            trade_data['ai_pre_analyse'] = ai_result.get('analyse', '')
+            trade_data['ai_pre_analyse'] = ai_result.get('analyse', '') if isinstance(ai_result, dict) else (ai_result or '')
             trade_id = sla_trade_op(trade_data)
             return redirect(url_for('trade_detail', trade_id=trade_id))
         except Exception as e:
             logging.error(f"Error saving trade: {e}")
+            nu = datetime.now().strftime('%Y-%m-%dT%H:%M')
+            return render_template('new_trade.html', nu=nu, error=str(e))
     nu = datetime.now().strftime('%Y-%m-%dT%H:%M')
     return render_template('new_trade.html', nu=nu)
 
@@ -183,7 +188,7 @@ def quick_trade():
                 'nieuws_aanwezig': 0,
             }
             ai_result = pre_trade_check(trade_data)
-            trade_data['ai_pre_analyse'] = ai_result.get('analyse', '')
+            trade_data['ai_pre_analyse'] = ai_result.get('analyse', '') if isinstance(ai_result, dict) else (ai_result or '')
             trade_id = sla_trade_op(trade_data)
             return redirect(url_for('trade_detail', trade_id=trade_id))
         except Exception as e:

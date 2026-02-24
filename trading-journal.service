@@ -1,0 +1,16 @@
+[Unit]
+Description=Trading Journal Flask app
+After=network.target
+
+[Service]
+Type=simple
+User=ak
+WorkingDirectory=/home/ak/trading-journal
+ExecStart=/home/ak/trading-journal/venv/bin/python app.py
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/home/ak/trading-journal/.env
+
+[Install]
+WantedBy=multi-user.target
