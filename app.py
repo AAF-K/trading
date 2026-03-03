@@ -17,11 +17,13 @@ from datetime import datetime, timedelta
 import logging
 import csv
 import io
+import os
+import secrets
 
 logging.basicConfig(level=logging.INFO)
 
 app = Flask(__name__)
-app.secret_key = 'trading-journal-2026-secret'
+app.secret_key = os.environ.get('SECRET_KEY', secrets.token_hex(32))
 
 with app.app_context():
     init_db()
@@ -281,4 +283,4 @@ def manifest():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    app.run(host='0.0.0.0', port=5001, debug=False)
